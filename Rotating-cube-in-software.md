@@ -202,3 +202,84 @@ void ctoy_main_loop(void)
 }
 ```
 ![](https://raw.githubusercontent.com/anael-seghezzi/CToy/master/wiki/02/02.gif)
+
+Let's have fun and create a *Demo* effect:
+
+```c
+#include <ctoy.h>
+
+struct m_image image = M_IMAGE_IDENTITY();
+
+float3 vertices[8] = {
+   {-1, -1, -1},
+   { 1, -1, -1},
+   { 1,  1, -1},
+   {-1,  1, -1},
+   {-1, -1,  1},
+   { 1, -1,  1},
+   { 1,  1,  1},
+   {-1,  1,  1}
+};
+
+void ctoy_begin(void)
+{
+   m_image_create(&image, M_FLOAT, 128, 128, 3);
+   memset(image.data, 0, image.size * sizeof(float)); // clear the image to zero
+}
+
+void ctoy_end(void)
+{
+   m_image_destroy(&image);
+}
+
+void ctoy_main_loop(void)
+{
+   float3 tmp_vertices[8];
+   float3 pos = {0, 0, 5};
+   int i;
+
+   float matrix[16] = M_MAT4_IDENTITY();
+   float t = (ctoy_t() % 200) / 200.0f;
+   float3 rot = {
+      t * M_PI * 2,
+      t * M_PI * 2,
+      0
+   };
+   
+   m_mat4_rotation_euler(matrix, &rot);
+   m_mat4_translation(matrix, &pos);
+
+   for (i = 0; i < 8; i++)
+      m_mat4_transform3(&tmp_vertices[i], matrix, &vertices[i]);
+
+   for (i = 0; i < 8; i++) {
+      tmp_vertices[i].x = (tmp_vertices[i].x / tmp_vertices[i].z) + 0.5f;
+      tmp_vertices[i].y = (tmp_vertices[i].y / tmp_vertices[i].z) + 0.5f;
+   }
+
+   for (i = 0; i < image.size; i++) // fade to zero instead of clearing to zero 
+      ((float *)image.data)[i] *= 0.8f;
+
+   for (i = 0; i < 8; i++) {
+
+      int x = tmp_vertices[i].x * image.width;
+      int y = tmp_vertices[i].y * image.height;
+
+      if (x >= 0 && y >= 0 && x < image.width && y < image.height) {
+
+         float *pixel = (float *)image.data + (y * image.width + x) * image.comp;
+
+         // add instead of setting
+         pixel[0] += 0.5f;
+         pixel[1] += 1.0f;
+         pixel[2] += 0.5f;
+      }
+   }
+
+   m_image_gaussian_blur(&image, &image, 1.5, 1.5); // blur !
+
+   ctoy_swap_buffer(&image);
+   t++;
+}
+```
+![](https://raw.githubusercontent.com/anael-seghezzi/CToy/master/wiki/02/03.gif)
