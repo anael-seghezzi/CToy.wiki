@@ -1,5 +1,4 @@
-Here we will see how to make a little 'Bomber' game, all by hand, in 700 lines of C (including game art and comments).<br>
-We will render some sprites pixel by pixel and handle a simple AI to play against the computer.
+Here we will see how to make a little 'Bomber' game, all by hand, in 700 lines of C (including game art and comments). We will render some sprites pixel by pixel and handle a simple AI to play against the computer.
 <br>
 
 See here how I loose against the cpu (in yellow):<br><br>
@@ -7,7 +6,7 @@ See here how I loose against the cpu (in yellow):<br><br>
 
 Full code here: https://github.com/anael-seghezzi/CToy/blob/master/ressources/src/sample/bomber.c
 
-Remember that CToy is not a game framework, it's a bare-bone coding environment, so see this as an exercise in C ;)<br>
+Remember that CToy is not a game framework, it's a bare-bone coding environment, so see this as an exercise in C ;)<br><br>
 Let's start with the beginning, we just need to include the minimum as the game art will be declared in the code:
 ```c
 #include <ctoy.h>
@@ -487,7 +486,7 @@ int in_bomb_range(struct bomb *bomb, int x, int y)
    return in_flame_range(bomb, x, y);
 }
 ```
-Now for some basic AI for the robot. We first generate a motion map using a flood-fill algorithm (m_path_finding.h):<br>
+Now for some basic AI for the robot. We first generate a motion map using a flood-fill algorithm (m_path_finding.h):<br><br>
 (The map will contain a score in each possible pixel where the robot CAN go)
 ```c
 void update_robot_motion_map(struct scene *scn)
@@ -520,9 +519,8 @@ void update_robot_motion_map(struct scene *scn)
    free(stack);
 }
 ```
-Now we write a function that will use this motion map to find the first step to take to reach a target:<br>
-(we back-trace our way from the target to the robot, while avoiding bombs.<br>
-The forget probability comes handy to make the robot randomly ignore the player's bomb, otherwise the game is too hard to beat)
+Now we write a function that will use this motion map to find the first step to take to reach a target:<br><br>
+(we back-trace our way from the target to the robot, while avoiding bombs. The forget probability comes in handy to make the robot randomly ignore the player's bomb, otherwise the game is too hard to beat)
 ```c
 void move_robot_toward_target(struct scene *scn, int x, int y)
 {
